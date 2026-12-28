@@ -332,6 +332,14 @@ const myColumns: GetDynamicColumns = (metadata, onAction, t, lang, filterConfigs
 
 The factory is called every render; memoize externally if it's heavy (most aren't).
 
+### Column roles (`card_role`)
+
+A column may declare `card_role` (manifest v3 `Column.card_role`): `title`, `subtitle`, `status`, `metric` or `hidden`. It is opt-in per model: with no role declared nothing changes.
+
+- **Desktop table:** columns with a role lead in this order: title, subtitle, columns without role (declared order), status, metrics. The selection checkbox stays first and the actions column last. `hidden` does NOT hide the column on desktop; use `visibility`/`hidden` for that.
+- **Mobile card** (below the `sm` breakpoint): title (heading) + status on top, subtitle, label/value rows for columns without role, metrics as a `dl` grid; `hidden` leaves the column out of the card.
+- A host with its own `getDynamicColumns` gets the roles for free: `DynamicTable` copies the role from the model metadata into the column `meta.cardRole`. Helpers: `columnCardRole`, `orderColumnsByCardRole`.
+
 ### Cell types
 
 | `col.type` / `col.cellStyle` | Renderer |
@@ -344,6 +352,7 @@ The factory is called every render; memoize externally if it's heavy (most aren'
 | `image` | Thumbnail with fallback hide on error. |
 | `media-gallery` | Stacked avatars, +N indicator beyond 3. |
 | `relation-badge-list` | Wraps `displayField`/`iconField` from each related record. |
+| `cellStyle === 'address'` (manifest `display: address`) | A jsonb address (`address1`/`line1`, `address2`/`line2`, `neighborhood`, `zip`/`postal_code` + `city`, `province`/`state`, `country_code`, or `{ text }`) on one line, clamped to two lines and expandable on focus; never shows phone or recipient. Helper: `formatAddressLine`. |
 | `cellStyle === 'badge'` | Static `options[]` lookup; falls back to outline badge. |
 | `cellStyle === 'badge'` + `useOptions` + `searchEndpoint` | Endpoint-prefetched options via `OptionsContext`. |
 
